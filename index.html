@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Copão — Rateio de Adega</title>
+  <meta name="description" content="Calcule quantos copões fazer, os itens necessários e quanto fica para cada um nas adegas de Cruzeiro/SP.">
+  
+  <!-- Fonte sem serifa moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-wrapper">
+    
+    <!-- Cabeçalho Direto -->
+    <header class="app-header">
+      <h1 class="app-title">Calculadora de Copão</h1>
+      <p class="app-subtitle">Rendimento de copo 700ml e divisão de custos</p>
+    </header>
+
+    <main class="app-main">
+
+      <!-- PASSO 1: O GRUPO E AS DOSES -->
+      <section class="step-card">
+        <div class="step-badge">1</div>
+        <h2 class="step-title">O Rolê</h2>
+
+        <!-- Integrantes -->
+        <div class="input-block">
+          <label class="input-label" for="input-people">Quantas pessoas vão rachar?</label>
+          <div class="stepper">
+            <button type="button" class="btn-step" id="btn-people-dec" aria-label="Diminuir integrantes">−</button>
+            <input type="number" id="input-people" class="stepper-input" value="4" min="1" max="50">
+            <button type="button" class="btn-step" id="btn-people-inc" aria-label="Aumentar integrantes">+</button>
+            <span class="stepper-unit">pessoas</span>
+          </div>
+        </div>
+
+        <!-- Copos por pessoa -->
+        <div class="input-block">
+          <label class="input-label" for="input-cups-person">Quantos copões cada um vai tomar?</label>
+          <div class="stepper">
+            <button type="button" class="btn-step" id="btn-cups-dec" aria-label="Diminuir copões">−</button>
+            <input type="number" id="input-cups-person" class="stepper-input" value="3" min="1" max="15">
+            <button type="button" class="btn-step" id="btn-cups-inc" aria-label="Aumentar copões">+</button>
+            <span class="stepper-unit">copos</span>
+          </div>
+        </div>
+
+        <!-- Total de copos banner -->
+        <div class="target-cups-banner">
+          <span>Total a preparar:</span>
+          <strong id="total-cups-display">12 copões de 700ml</strong>
+        </div>
+
+        <!-- Escolha da dose -->
+        <div class="input-block">
+          <label class="input-label">Tamanho da dose de destilado:</label>
+          <div class="pill-group" id="dose-pills">
+            <button type="button" class="pill-btn active" data-dose="100">
+              <span class="pill-main">Dose 100ml</span>
+              <span class="pill-desc">10 copos por garrafa</span>
+            </button>
+            <button type="button" class="pill-btn" data-dose="150">
+              <span class="pill-main">Dose 150ml</span>
+              <span class="pill-desc">6 copos por garrafa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Escolha das bebidas -->
+        <div class="input-grid">
+          <div class="input-block">
+            <label class="input-label" for="select-spirit">Bebida principal:</label>
+            <select id="select-spirit" class="form-select">
+              <option value="passport">Whisky Passport (1L)</option>
+              <option value="whitehorse">Whisky White Horse (1L)</option>
+              <option value="redlabel">Whisky Red Label (1L)</option>
+              <option value="ballantines">Whisky Ballantine's (1L)</option>
+              <option value="jackdaniels">Whiskey Jack Daniel's (1L)</option>
+              <option value="ginrocks">Gin Rocks (1L)</option>
+              <option value="gintanqueray">Gin Tanqueray (750ml)</option>
+              <option value="smirnoff">Vodka Smirnoff (1L)</option>
+              <option value="absolut">Vodka Absolut (1L)</option>
+            </select>
+          </div>
+
+          <div class="input-block">
+            <label class="input-label" for="select-energy">Energético:</label>
+            <select id="select-energy" class="form-select">
+              <option value="bally2l">Bally 2 Litros (Pet)</option>
+              <option value="monster473">Monster 473ml (Lata)</option>
+              <option value="redbull250">Red Bull 250ml (Lata)</option>
+            </select>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PASSO 2: ITENS E PREÇOS DAS ADEGAS -->
+      <section class="step-card">
+        <div class="step-badge">2</div>
+        <div class="card-title-row">
+          <h2 class="step-title">Lista de Compras & Preços</h2>
+          <select id="select-adega" class="adega-select-pill">
+            <option value="regional">Preço Médio Cruzeiro/SP</option>
+            <option value="centro">Adega Centro</option>
+            <option value="vilanova">Adega Vila Nova</option>
+            <option value="itagacaba">Adega Itagaçaba</option>
+          </select>
+        </div>
+        <p class="step-desc">Você pode ajustar os preços unitários se a sua adega tiver outro valor:</p>
+
+        <!-- Lista dinâmica de compras com preços editáveis -->
+        <div class="shopping-list" id="shopping-list">
+          <!-- Injetado pelo JS -->
+        </div>
+
+        <div class="subtotal-bar">
+          <span>Subtotal estimado na adega:</span>
+          <strong id="subtotal-display">R$ 0,00</strong>
+        </div>
+      </section>
+
+      <!-- PASSO 3: O RATEIO E COBRANÇA -->
+      <section class="step-card result-card">
+        <div class="step-badge finish">3</div>
+        <h2 class="step-title">Divisão da Conta</h2>
+
+        <div class="split-highlight-box">
+          <span class="split-title">FICA PRA CADA UM:</span>
+          <div class="split-amount" id="split-display">R$ 0,00</div>
+          <span class="split-detail" id="split-detail-display">Total de R$ 0,00 dividido entre 4 pessoas</span>
+        </div>
+
+        <!-- Chave Pix Opcional -->
+        <div class="pix-box">
+          <label class="input-label" for="input-pix">Chave Pix para receber (opcional):</label>
+          <input type="text" id="input-pix" class="form-input" placeholder="Telefone, CPF, e-mail ou aleatória">
+        </div>
+
+        <!-- Botão Principal WhatsApp -->
+        <button type="button" class="btn-whatsapp" id="btn-copy-whatsapp">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+          </svg>
+          Copiar cobrança para WhatsApp
+        </button>
+
+        <p class="copy-alert" id="copy-alert-msg"></p>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Cruzeiro/SP • Copos de 700ml com 1 gelo de sabor por copo</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,511 @@
+/* ==========================================================================
+   CALCULADORA DE COPÃO — DESIGN DIRETO, MODERNO E MOBILE-FIRST
+   Apenas fontes sem serifa, bordas arredondadas e fluxo começo, meio e fim
+   ========================================================================== */
+
+:root {
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Cores Modernas & Diretas */
+  --bg-page: #F5F5F7;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F0F0F3;
+  --bg-input: #FFFFFF;
+  
+  --text-main: #1D1D1F;
+  --text-muted: #6E6E73;
+  --text-light: #86868B;
+  
+  --color-primary: #E11D48; /* Vermelho vibrante */
+  --color-primary-light: #FFE4E6;
+  --color-accent: #0284C7;
+  --color-whatsapp: #16A34A;
+  --color-whatsapp-hover: #15803D;
+
+  --border-card: 1px solid #E5E5EA;
+  --border-input: 1.5px solid #D1D1D6;
+  --border-active: #E11D48;
+
+  /* Bordas Arredondadas */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Sombras Suaves */
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --shadow-btn: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+/* Reset Geral */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  padding: 16px 12px 40px;
+}
+
+/* Container do App (Mobile-First / Max-Width 520px) */
+.app-wrapper {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Cabeçalho */
+.app-header {
+  text-align: center;
+  padding: 12px 8px 4px;
+}
+
+.app-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.app-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* Estrutura de Passos (Cards Começo, Meio e Fim) */
+.step-card {
+  background: var(--bg-card);
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-badge {
+  width: 28px;
+  height: 28px;
+  background-color: var(--text-main);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.step-badge.finish {
+  background-color: var(--color-primary);
+}
+
+.step-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
+}
+
+.card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.step-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: -6px;
+}
+
+/* Blocos de Entrada e Labels */
+.input-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Stepper Tátil (+ e -) */
+.stepper {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+  border: 1px solid #E5E5EA;
+}
+
+.btn-step {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background-color: #FFFFFF;
+  color: var(--text-main);
+  font-size: 22px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  transition: background-color 0.1s, transform 0.05s;
+  user-select: none;
+}
+
+.btn-step:active {
+  background-color: #E5E5EA;
+  transform: scale(0.96);
+}
+
+.stepper-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+  outline: none;
+  min-width: 40px;
+}
+
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper-unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding-right: 12px;
+}
+
+/* Total de Copos Destacado */
+.target-cups-banner {
+  background-color: var(--color-primary-light);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #9F1239;
+}
+
+.target-cups-banner strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Pílulas de Seleção (Doses 100ml / 150ml) */
+.pill-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pill-btn {
+  background-color: var(--bg-subtle);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pill-main {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pill-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pill-btn.active {
+  background-color: #FFFFFF;
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.12);
+}
+
+.pill-btn.active .pill-main {
+  color: var(--color-primary);
+}
+
+/* Grids e Inputs Padrão */
+.input-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-select, .form-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  background-color: var(--bg-subtle);
+  border: 1px solid #E5E5EA;
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-select:focus, .form-input:focus {
+  border-color: var(--border-active);
+  background-color: #FFFFFF;
+}
+
+.adega-select-pill {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--bg-subtle);
+  border: 1px solid #D1D1D6;
+  border-radius: var(--radius-pill);
+  color: var(--text-main);
+  outline: none;
+  cursor: pointer;
+}
+
+/* Lista de Compras Dinâmica com Preço Editável */
+.shopping-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shopping-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.item-name-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.item-calc-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.item-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.price-input-wrap {
+  display: flex;
+  align-items: center;
+  background-color: #FFFFFF;
+  border: 1px solid #D1D1D6;
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.price-input-wrap span {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.price-num-input {
+  width: 58px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: right;
+  outline: none;
+}
+
+.item-subtotal-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  min-width: 65px;
+  text-align: right;
+}
+
+.subtotal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #E5E5EA;
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.subtotal-display, .subtotal-bar strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* PASSO 3: O RATEIO */
+.result-card {
+  background: #FFFFFF;
+  border: 2px solid var(--color-primary);
+}
+
+.split-highlight-box {
+  background-color: var(--color-primary-light);
+  border-radius: var(--radius-lg);
+  padding: 18px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.split-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #9F1239;
+  text-transform: uppercase;
+}
+
+.split-amount {
+  font-size: 34px;
+  font-weight: 800;
+  color: #9F1239;
+  letter-spacing: -0.02em;
+}
+
+.split-detail {
+  font-size: 13px;
+  font-weight: 500;
+  color: #BE123C;
+}
+
+.pix-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Botão WhatsApp */
+.btn-whatsapp {
+  width: 100%;
+  background-color: var(--color-whatsapp);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: background-color 0.15s, transform 0.05s;
+}
+
+.btn-whatsapp:active {
+  background-color: var(--color-whatsapp-hover);
+  transform: scale(0.98);
+}
+
+.copy-alert {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-whatsapp);
+  text-align: center;
+  min-height: 18px;
+}
+
+/* Rodapé */
+.app-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-light);
+  padding: 8px 4px;
+}
+
+/* Otimizações Responsivas Mobile */
+@media (max-width: 420px) {
+  body {
+    padding: 10px 8px 30px;
+  }
+
+  .step-card {
+    padding: 16px 14px;
+    border-radius: var(--radius-lg);
+  }
+
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .split-amount {
+    font-size: 30px;
+  }
+
+  .shopping-row {
+    flex-wrap: wrap;
+  }
+
+  .item-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 4px;
+    border-top: 1px dashed #E5E5EA;
+  }
+}
