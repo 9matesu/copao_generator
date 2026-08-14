@@ -1,8 +1,13 @@
-app = "copao-generator"
-primary_region = "gru"
+# fly.toml app configuration file generated for copao-generator on 2026-08-13T20:58:33-03:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'copao-generator'
+primary_region = 'gru'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [http_service]
   internal_port = 8080
@@ -16,3 +21,4 @@ primary_region = "gru"
   memory = '256mb'
   cpu_kind = 'shared'
   cpus = 1
+  memory_mb = 256

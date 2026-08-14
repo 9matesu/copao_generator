@@ -1,7 +1,6 @@
 /**
  * ============================================================================
- * CALCULADORA DE COPÃO (CRUZEIRO / SP) — MOTOR MATEMÁTICO & RATEIO
- * Fluxo direto: Começo (Rolê), Meio (Compras & Preços), Fim (Rateio & Pix)
+ * CALCULADORA DE COPÃO (CRUZEIRO / SP) — MOTOR MATEMÁTICO & RATEIO INDIVIDUAL
  * ============================================================================
  */
 
@@ -93,8 +92,12 @@ const ENERGIES = {
 
 // Estado da Aplicação
 let state = {
-  people: 4,
-  cupsPerPerson: 3,
+  people: [
+    { id: 1, name: "Matheus", cups: 3 },
+    { id: 2, name: "Amigo 1", cups: 2 },
+    { id: 3, name: "Amigo 2", cups: 2 },
+    { id: 4, name: "Amigo 3", cups: 1 }
+  ],
   dose: 100, // 100ml ou 150ml
   spirit: 'passport',
   energy: 'bally2l',
@@ -121,43 +124,105 @@ function getPrice(key) {
 // Salvar no LocalStorage
 function persist() {
   try {
-    localStorage.setItem('copao_lite_prices', JSON.stringify(state.customPrices));
-    localStorage.setItem('copao_lite_pix', state.pixKey);
-    localStorage.setItem('copao_lite_dose', state.dose);
+    localStorage.setItem('copao_people_v2', JSON.stringify(state.people));
+    localStorage.setItem('copao_prices_v2', JSON.stringify(state.customPrices));
+    localStorage.setItem('copao_pix_v2', state.pixKey);
+    localStorage.setItem('copao_dose_v2', state.dose);
   } catch (e) {}
 }
 
 function loadPersisted() {
   try {
-    const p = localStorage.getItem('copao_lite_prices');
+    const savedPeople = localStorage.getItem('copao_people_v2');
+    if (savedPeople) {
+      const parsed = JSON.parse(savedPeople);
+      if (Array.isArray(parsed) && parsed.length > 0) state.people = parsed;
+    }
+    const p = localStorage.getItem('copao_prices_v2');
     if (p) state.customPrices = JSON.parse(p);
-    const pix = localStorage.getItem('copao_lite_pix');
+    const pix = localStorage.getItem('copao_pix_v2');
     if (pix) state.pixKey = pix;
-    const dose = localStorage.getItem('copao_lite_dose');
+    const dose = localStorage.getItem('copao_dose_v2');
     if (dose) state.dose = parseInt(dose, 10);
   } catch (e) {}
 }
 
+// Renderizar Lista de Pessoas no DOM
+function renderPeopleList() {
+  const container = document.getElementById('people-list');
+  container.innerHTML = state.people.map((p, index) => `
+    <div class="person-row" data-id="${p.id}">
+      <input type="text" class="person-name-input" value="${p.name}" placeholder="Nome ${index + 1}" data-id="${p.id}">
+      <div class="person-stepper">
+        <button type="button" class="btn-step-mini" data-action="dec" data-id="${p.id}" aria-label="Diminuir">−</button>
+        <span class="person-cups-val" id="cups-val-${p.id}">${p.cups}</span>
+        <button type="button" class="btn-step-mini" data-action="inc" data-id="${p.id}" aria-label="Aumentar">+</button>
+      </div>
+      <span class="person-unit-label">copo${p.cups !== 1 ? 's' : ''}</span>
+      ${state.people.length > 1 ? `<button type="button" class="btn-remove-person" data-id="${p.id}" title="Remover integrante">×</button>` : ''}
+    </div>
+  `).join('');
+
+  // Listeners para nome
+  container.querySelectorAll('.person-name-input').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = parseInt(e.target.getAttribute('data-id'), 10);
+      const person = state.people.find(p => p.id === id);
+      if (person) {
+        person.name = e.target.value;
+        persist();
+        updateCalculationsOnly();
+      }
+    });
+  });
+
+  // Listeners para botões + e -
+  container.querySelectorAll('.btn-step-mini').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = parseInt(btn.getAttribute('data-id'), 10);
+      const action = btn.getAttribute('data-action');
+      const person = state.people.find(p => p.id === id);
+      if (person) {
+        if (action === 'inc') person.cups++;
+        if (action === 'dec' && person.cups > 0) person.cups--;
+        document.getElementById(`cups-val-${id}`).textContent = person.cups;
+        persist();
+        recalculate();
+      }
+    });
+  });
+
+  // Listeners para remover
+  container.querySelectorAll('.btn-remove-person').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = parseInt(btn.getAttribute('data-id'), 10);
+      state.people = state.people.filter(p => p.id !== id);
+      persist();
+      renderPeopleList();
+      recalculate();
+    });
+  });
+}
+
 // Recalcular e Renderizar Interface
 function recalculate() {
-  const people = Math.max(1, state.people);
-  const cupsPerPerson = Math.max(1, state.cupsPerPerson);
-  const totalCups = people * cupsPerPerson;
+  const totalCups = state.people.reduce((acc, p) => acc + (p.cups || 0), 0);
+  const totalPeople = state.people.length;
 
   // Atualizar banner de total de copos
-  document.getElementById('total-cups-display').textContent = `${totalCups} copões de 700ml (${cupsPerPerson} p/ cada)`;
+  document.getElementById('total-cups-display').textContent = `${totalCups} copões de 700ml (${totalPeople} pessoa${totalPeople > 1 ? 's' : ''})`;
 
   // Cálculo da Receita
   const doseMl = state.dose;
   const spiritInfo = SPIRITS[state.spirit];
-  const spiritBottles = Math.ceil((totalCups * doseMl) / spiritInfo.volume);
+  const spiritBottles = totalCups > 0 ? Math.ceil((totalCups * doseMl) / spiritInfo.volume) : 0;
 
   const energyInfo = ENERGIES[state.energy];
   const energyPerCup = doseMl === 100 ? 400 : 350;
-  const energyUnits = Math.ceil((totalCups * energyPerCup) / energyInfo.volume);
+  const energyUnits = totalCups > 0 ? Math.ceil((totalCups * energyPerCup) / energyInfo.volume) : 0;
 
   const iceCount = totalCups;
-  const cupPacks = Math.ceil(totalCups / 10);
+  const cupPacks = totalCups > 0 ? Math.ceil(totalCups / 10) : 0;
 
   // Preços Unitários
   const spiritPrice = getPrice(state.spirit);
@@ -172,7 +237,7 @@ function recalculate() {
   const cupTotal = cupPacks * cupPackPrice;
 
   const grandTotal = spiritTotal + energyTotal + iceTotal + cupTotal;
-  const perPerson = grandTotal / people;
+  const costPerCup = totalCups > 0 ? (grandTotal / totalCups) : 0;
 
   // Renderizar Lista de Compras
   const listEl = document.getElementById('shopping-list');
@@ -180,7 +245,7 @@ function recalculate() {
     <div class="shopping-row">
       <div class="item-left">
         <span class="item-name-tag">${spiritBottles}x ${spiritInfo.name}</span>
-        <span class="item-calc-sub">${spiritInfo.volume}ml • Dose de ${doseMl}ml</span>
+        <span class="item-calc-sub">${spiritInfo.volume}ml • Dose de ${doseMl}ml (${totalCups * doseMl}ml total)</span>
       </div>
       <div class="item-right">
         <div class="price-input-wrap">
@@ -194,7 +259,7 @@ function recalculate() {
     <div class="shopping-row">
       <div class="item-left">
         <span class="item-name-tag">${energyUnits}x ${energyInfo.name}</span>
-        <span class="item-calc-sub">~${energyPerCup}ml por copo</span>
+        <span class="item-calc-sub">~${energyPerCup}ml por copo (${totalCups * energyPerCup}ml total)</span>
       </div>
       <div class="item-right">
         <div class="price-input-wrap">
@@ -222,7 +287,7 @@ function recalculate() {
     <div class="shopping-row">
       <div class="item-left">
         <span class="item-name-tag">${cupPacks}x Pacote Copos 700ml</span>
-        <span class="item-calc-sub">Pacote c/ 10 copos</span>
+        <span class="item-calc-sub">${cupPacks * 10} copos no total</span>
       </div>
       <div class="item-right">
         <div class="price-input-wrap">
@@ -235,7 +300,7 @@ function recalculate() {
   `;
 
   // Listener para inputs de preços editáveis na hora
-  document.querySelectorAll('.price-num-input').forEach(input => {
+  listEl.querySelectorAll('.price-num-input').forEach(input => {
     input.addEventListener('change', (e) => {
       const key = e.target.getAttribute('data-key');
       const val = parseFloat(e.target.value) || 0;
@@ -247,12 +312,26 @@ function recalculate() {
 
   // Atualizar Totais e Rateio
   document.getElementById('subtotal-display').textContent = formatCurrency(grandTotal);
-  document.getElementById('split-display').textContent = formatCurrency(perPerson);
-  document.getElementById('split-detail-display').textContent = `Total de ${formatCurrency(grandTotal)} dividido entre ${people} pessoa${people > 1 ? 's' : ''}`;
+  document.getElementById('cup-price-display').innerHTML = `${formatCurrency(costPerCup)} <span class="per-cup-label">/ copão</span>`;
+  document.getElementById('split-summary-display').textContent = `Total de ${formatCurrency(grandTotal)} para ${totalCups} copão(ões)`;
+
+  // Renderizar Lista de Rateio Individual
+  const individualListEl = document.getElementById('individual-split-list');
+  individualListEl.innerHTML = state.people.map(p => {
+    const personTotal = (p.cups || 0) * costPerCup;
+    return `
+      <div class="indiv-row">
+        <div>
+          <strong class="indiv-name">${p.name || 'Sem nome'}</strong>
+          <span class="indiv-cups"> (${p.cups} copo${p.cups !== 1 ? 's' : ''})</span>
+        </div>
+        <span class="indiv-price">${formatCurrency(personTotal)}</span>
+      </div>
+    `;
+  }).join('');
 
   state.lastResult = {
-    people,
-    cupsPerPerson,
+    people: state.people,
     totalCups,
     doseMl,
     spiritName: spiritInfo.name,
@@ -262,73 +341,58 @@ function recalculate() {
     iceCount,
     cupPacks,
     grandTotal,
-    perPerson
+    costPerCup
   };
 }
 
-// Gerar Texto de Cobrança no WhatsApp
+function updateCalculationsOnly() {
+  recalculate();
+}
+
+// Gerar Mensagem Formatada para WhatsApp com Nomes Individuais
 function generateWhatsAppMessage() {
   const r = state.lastResult;
   if (!r) return '';
 
   const pix = state.pixKey.trim();
-  const pixText = pix ? `\n\n💸 *Chave Pix:* \`${pix}\`` : '';
+  const pixText = pix ? `\n\n💸 *Chave Pix para pagamento:*\n\`${pix}\`` : '';
 
-  return `🍹 *RATEIO DO COPÃO (700ML)*\n\n` +
-    `👥 *Integrantes:* ${r.people} pessoas\n` +
-    `🥤 *Total de Copões:* ${r.totalCups} (${r.cupsPerPerson} p/ cada)\n` +
-    `🥃 *Dose:* ${r.doseMl}ml\n\n` +
+  const peopleLines = r.people.map(p => {
+    const personVal = formatCurrency((p.cups || 0) * r.costPerCup);
+    return `▪ *${p.name || 'Integrante'}* (${p.cups} copo${p.cups !== 1 ? 's' : ''}): ${personVal}`;
+  }).join('\n');
+
+  return `🍹 *RATEIO DO COPÃO (700ML)* 🍹\n📍 *Cruzeiro / SP*\n\n` +
+    `🥤 *Total de Copões:* ${r.totalCups} copos\n` +
+    `🥃 *Dose:* ${r.doseMl}ml por copo\n` +
+    `💰 *Custo por copão:* ${formatCurrency(r.costPerCup)}\n\n` +
     `🛒 *COMPRAS NA ADEGA:*\n` +
     `▪ ${r.spiritBottles}x ${r.spiritName}\n` +
     `▪ ${r.energyUnits}x ${r.energyName}\n` +
     `▪ ${r.iceCount}x Gelos de Sabor\n` +
     `▪ ${r.cupPacks}x Pacote(s) de Copos 700ml\n\n` +
-    `💰 *Total:* ${formatCurrency(r.grandTotal)}\n` +
-    `👉 *FICA PRA CADA UM: ${formatCurrency(r.perPerson)}*` +
-    pixText;
+    `💵 *VALOR TOTAL DA ADEGA:* ${formatCurrency(r.grandTotal)}\n\n` +
+    `👥 *QUANTO FICA PRA CADA UM:*\n` +
+    peopleLines +
+    pixText +
+    `\n\n⚡ _Calculado pelo Copão Generator_`;
 }
 
 // Inicializar Eventos
 function init() {
   loadPersisted();
+  renderPeopleList();
 
-  // Integrantes
-  const inputPeople = document.getElementById('input-people');
-  inputPeople.value = state.people;
-  document.getElementById('btn-people-dec').addEventListener('click', () => {
-    if (state.people > 1) {
-      state.people--;
-      inputPeople.value = state.people;
-      recalculate();
-    }
-  });
-  document.getElementById('btn-people-inc').addEventListener('click', () => {
-    state.people++;
-    inputPeople.value = state.people;
-    recalculate();
-  });
-  inputPeople.addEventListener('input', (e) => {
-    state.people = Math.max(1, parseInt(e.target.value, 10) || 1);
-    recalculate();
-  });
-
-  // Copos por pessoa
-  const inputCups = document.getElementById('input-cups-person');
-  inputCups.value = state.cupsPerPerson;
-  document.getElementById('btn-cups-dec').addEventListener('click', () => {
-    if (state.cupsPerPerson > 1) {
-      state.cupsPerPerson--;
-      inputCups.value = state.cupsPerPerson;
-      recalculate();
-    }
-  });
-  document.getElementById('btn-cups-inc').addEventListener('click', () => {
-    state.cupsPerPerson++;
-    inputCups.value = state.cupsPerPerson;
-    recalculate();
-  });
-  inputCups.addEventListener('input', (e) => {
-    state.cupsPerPerson = Math.max(1, parseInt(e.target.value, 10) || 1);
+  // Botão Adicionar Pessoa
+  document.getElementById('btn-add-person').addEventListener('click', () => {
+    const nextId = state.people.length > 0 ? Math.max(...state.people.map(p => p.id)) + 1 : 1;
+    state.people.push({
+      id: nextId,
+      name: `Amigo ${state.people.length + 1}`,
+      cups: 2
+    });
+    persist();
+    renderPeopleList();
     recalculate();
   });
 
